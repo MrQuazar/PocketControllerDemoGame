@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 078c0b70d83944edad2003ecb18a12eb
+  - enabled: 1
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/MarbleMaze.unity
+    guid: e4ef0ca23fe6805409c17296daf08b3b
+  - enabled: 1
+    path: Assets/Scenes/JumpscareJuke.unity
+    guid: dcd560b61cc56924ea166b46dd6d2694
+  - enabled: 1
+    path: Assets/Scenes/FlashDash.unity
+    guid: 35d684b9fe5afbb4c8f6401443ed7254
+  - enabled: 1
+    path: Assets/Scenes/ColourTeller.unity
+    guid: 09742b1fd727d104f8ae3ab14fd18eee
+  - enabled: 1
+    path: Assets/Scenes/CompassToPass.unity
+    guid: 16e9f2cef5d4cc647b80ed7aa8335fbf
+  - enabled: 1
+    path: Assets/Scenes/DayNightLight/DayNightLight.unity
+    guid: c9e30e1e40e5f6a47aa6053500404e37
+  - enabled: 1
+    path: Assets/Scenes/CarWar/CarWar.unity
+    guid: 51e86f5ae31738d43b18ef0c80e427b0
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_UseUCBPForAssetBundles: 0
