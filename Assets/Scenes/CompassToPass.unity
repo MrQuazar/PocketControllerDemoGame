@@ -627,7 +627,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1301646731}
   - component: {fileID: 1301646730}
-  - component: {fileID: 1301646729}
   - component: {fileID: 1301646728}
   - component: {fileID: 1301646734}
   - component: {fileID: 1301646733}
@@ -660,19 +659,6 @@ MonoBehaviour:
   playerPrefab: {fileID: 1109831238}
   minimapDrive: {fileID: 1109831242}
   navigator: {fileID: 1301646734}
---- !u!114 &1301646729
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1301646725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bab2f1259163fc3478835959619dcdd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  listenPort: 5556
 --- !u!114 &1301646730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1122,6 +1108,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4078308192353099269, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+      propertyPath: m_text
+      value: Use your phone as a real world compass! Alternately you can also use
+        your Dpad or WSAD keys as NSWE respectively.
+      objectReference: {fileID: 0}
     - target: {fileID: 4327554746219428095, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1202,6 +1193,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6613416842214317726, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+      propertyPath: m_text
+      value: Reach your goal by directing the auto drive car using compass!
+      objectReference: {fileID: 0}
     - target: {fileID: 6763810750725356958, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
       propertyPath: m_Name
       value: DriveUI
@@ -1209,7 +1204,11 @@ PrefabInstance:
     - target: {fileID: 7095804657627488770, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
       propertyPath: crashClip
       value: 
-      objectReference: {fileID: 8300000, guid: dc62a50bb2e7ba74eac7a4d183e5a6f2, type: 3}
+      objectReference: {fileID: 8300000, guid: e8d0099a3bdc24940a2ab14a006dc657, type: 3}
+    - target: {fileID: 7095804657627488770, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+      propertyPath: quitButton
+      value: 
+      objectReference: {fileID: 3514237080329550155}
     - target: {fileID: 7095804657627488770, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
       propertyPath: audioSource
       value: 
@@ -1223,6 +1222,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1704282662}
     - target: {fileID: 8476821850069709991, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+      propertyPath: quitButton
+      value: 
+      objectReference: {fileID: 3514237080329550156}
+    - target: {fileID: 8476821850069709991, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 1301646733}
@@ -1231,6 +1234,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+--- !u!114 &3514237080329550155 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3666390618943066529, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+  m_PrefabInstance: {fileID: 3514237080329550154}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3514237080329550156 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7110232158348009566, guid: ccfd729934406f94cbb0d4afeca49b66, type: 3}
+  m_PrefabInstance: {fileID: 3514237080329550154}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

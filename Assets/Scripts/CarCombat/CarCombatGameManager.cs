@@ -32,11 +32,9 @@ namespace CarCombat
         public float fusionSpeedMultiplier = 1.5f;
         [Tooltip("How far to the primary's side the secondary reappears when the fusion ends.")]
         public float unfuseSideOffset = 3f;
-        [Tooltip("Two players pair if their NFC taps land within this many seconds of each other.")]
-        public float nfcPairingWindowSeconds = 4f;
 
         [Header("Round Flow")]
-        [Tooltip("Multiplayer only - single-player crash shows LoseScreen (Retry/Quit) instead.")]
+        [Tooltip("Delay before the results screen auto-continues to the next round (skippable via its Next Round button) - used for both single-player deaths and multiplayer round ends.")]
         public float multiplayerResultsDelaySeconds = 5f;
         [Tooltip("Wait this long with the input-source count unchanged before auto-starting - gives a just-connected phone time to be recognized as a phone, not just a generic gamepad.")]
         public float autoStartSettleSeconds = 1.5f;
@@ -55,9 +53,6 @@ namespace CarCombat
         readonly List<PocketPlayerSensors> _joinedPhones = new();
         readonly List<PlayerSlot> _slots = new();
         readonly List<EnemyTruckAI> _trucks = new();
-
-        // Vehicles that tapped NFC, waiting on a partner's tap within nfcPairingWindowSeconds.
-        readonly Dictionary<VehicleController, float> _pendingNfcTaps = new();
 
         int _selectedPlayerCount = 1;
         bool _roundRunning;
@@ -176,7 +171,6 @@ namespace CarCombat
             if (setupCamera != null) setupCamera.gameObject.SetActive(false);
 
             _roundGeneration++;
-            _pendingNfcTaps.Clear();
 
             var sources = AssignInputSources();
             for (int i = 0; i < sources.Count; i++)
@@ -197,13 +191,13 @@ namespace CarCombat
             }
 
             SplitscreenCameraRig.Instance?.Setup(_slots.Select(s => s.Vehicle).ToList());
+            CarCombatUI.Instance?.InitializeStatuses(_slots.Count);
             _roundRunning = true;
         }
 
         void RestartRound()
         {
             _roundGeneration++;
-            _pendingNfcTaps.Clear();
 
             for (int i = 0; i < _slots.Count; i++)
             {
@@ -218,6 +212,7 @@ namespace CarCombat
                 if (truck != null) truck.ResetAtSpawn(RandomTruckSpawnPoint());
             }
 
+            CarCombatUI.Instance?.InitializeStatuses(_slots.Count);
             _roundRunning = true;
         }
 
@@ -238,7 +233,7 @@ namespace CarCombat
                 if (aliveCount == 0)
                 {
                     _roundRunning = false;
-                    LoseScreen.Instance?.Show();
+                    StartCoroutine(EndRoundAndRestart("You crashed!", multiplayerResultsDelaySeconds));
                 }
                 return;
             }
@@ -253,8 +248,16 @@ namespace CarCombat
 
         IEnumerator EndRoundAndRestart(string message, float delaySeconds)
         {
-            CarCombatUI.Instance?.ShowResults(message);
-            yield return new WaitForSeconds(delaySeconds);
+            bool skip = false;
+            CarCombatUI.Instance?.ShowResults(message, onNextRound: () => skip = true);
+
+            float elapsed = 0f;
+            while (elapsed < delaySeconds && !skip)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
             CarCombatUI.Instance?.HideResults();
             RestartRound();
         }
@@ -291,53 +294,6 @@ namespace CarCombat
             secondary.EndFusionSecondary(beside, primary.transform.rotation);
 
             CarCombatUI.Instance?.HideFusionStatus(primary.PlayerIndex, secondary.PlayerIndex);
-        }
-
-        /// Phones never exchange NFC data - each just reports its own tap.
-        /// Pairs two players if their taps land within nfcPairingWindowSeconds.
-        public void HandleNfcTapAttempt(VehicleController tapper)
-        {
-            Debug.Log($"[CarCombat] HandleNfcTapAttempt: P{tapper.PlayerIndex + 1} (pendingTaps currently: {_pendingNfcTaps.Count})");
-
-            float now = Time.realtimeSinceStartup;
-
-            VehicleController partner = null;
-            List<VehicleController> stale = null;
-
-            foreach (var kvp in _pendingNfcTaps)
-            {
-                var candidate = kvp.Key;
-                float age = now - kvp.Value;
-
-                if (age > nfcPairingWindowSeconds)
-                {
-                    (stale ??= new List<VehicleController>()).Add(candidate);
-                    continue;
-                }
-
-                if (candidate == tapper) continue;
-                if (!candidate.IsAlive || candidate.IsFusedAsSecondary || candidate.IsInvincible) continue;
-
-                partner = candidate;
-                break;
-            }
-
-            if (stale != null)
-                foreach (var s in stale) _pendingNfcTaps.Remove(s);
-
-            if (partner != null)
-            {
-                _pendingNfcTaps.Remove(partner);
-                Debug.Log($"[CarCombat] NFC pairing matched: P{tapper.PlayerIndex + 1} <-> P{partner.PlayerIndex + 1}");
-                tapper.SetPairedWith(partner);
-                partner.SetPairedWith(tapper);
-            }
-            else
-            {
-                _pendingNfcTaps[tapper] = now;
-                Debug.Log($"[CarCombat] P{tapper.PlayerIndex + 1} NFC tap recorded, waiting up to {nfcPairingWindowSeconds}s for a partner");
-                tapper.SetPairedWith(null);
-            }
         }
 
         public Transform GetNearestAliveVehicle(Vector3 from)

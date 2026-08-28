@@ -27,8 +27,8 @@ namespace ColourTeller
         public float roundSeconds = 10f;
         [Tooltip("Delay after a round resolves (win, close, or lose) before the next target appears.")]
         public float interRoundDelay = 2f;
-        [Tooltip("If a capture is triggered right as time runs out, this is how long the round-trip to the phone and back is allowed to take before the round is abandoned as a loss.")]
-        public float captureGracePeriodSeconds = 6f;
+        [Tooltip("If a capture is triggered right as time runs out, this is how long the round-trip to the phone and back is allowed to take before the round is abandoned as a loss. The photo itself can take a while over a slow/congested WiFi network, so keep this generous.")]
+        public float captureGracePeriodSeconds = 10f;
 
         [Header("Capture")]
         [Tooltip("Camera facing requested from the phone. 0 = back, 1 = front.")]
@@ -81,7 +81,12 @@ namespace ColourTeller
                 _phone = PocketControllerSensors.Instance.GetFirstPlayer();
 
             ColourTellerUI.Instance?.SetScore(_score);
-            StartCoroutine(RoundLoop());
+
+            // Blocks the round timer until the player confirms the Camera is
+            // enabled, so the first round can't already be lost before they're set up.
+            var gate = new GameObject("RoundStartGate").AddComponent<RoundStartGate>();
+            gate.message = "Open advanced options on your phone and enable the Camera.\nPress Start when you're ready.";
+            gate.OnStart += () => StartCoroutine(RoundLoop());
         }
 
         void HandlePlayerJoined(PocketPlayerSensors player)
@@ -149,12 +154,10 @@ namespace ColourTeller
                 return;
             }
 
-            if (_phone.IsStale())
-            {
-                ColourTellerUI.Instance?.SetResult("Phone connection is stale");
-                return;
-            }
-
+            // Deliberately NOT gated on _phone.IsStale() - that's the UDP
+            // sensor stream, which can lag during a photo upload (a separate
+            // TCP channel) on slow WiFi. A dead connection still gets caught
+            // by the grace-period timeout or a null texture below.
             if (!_phone.HasCapability(PocketDeviceCapability.Camera))
             {
                 ColourTellerUI.Instance?.SetResult("Enable the camera toggle on your phone first");
@@ -169,6 +172,7 @@ namespace ColourTeller
             // Fires on request-sent, not on the (slower) photo response, so the
             // player knows their press registered.
             ColourTellerUI.Instance?.PlayCaptureAcknowledged();
+            ColourTellerUI.Instance?.SetResult("Photo captured - waiting for upload...");
 
             PocketControllerSensors.Instance.RequestPhoto(_phone, texture =>
             {

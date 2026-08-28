@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Go to advanced options and click camera, press X to click a picture!
+  m_text: Go to advanced options and click camera, press A to click a picture!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -415,10 +415,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
+  m_fontSize: 72
   m_fontSizeBase: 100
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -453,7 +453,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -97.44585, y: -30.77237, z: -107.703186, w: -23.934048}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -603,6 +603,7 @@ MonoBehaviour:
     hueToleranceClose: 0.11
     correctCoverage: 0.04
     closeCoverage: 0.012
+  wrongStreakForGameOver: 2
   onCorrect:
     m_PersistentCalls:
       m_Calls: []
@@ -1252,7 +1253,6 @@ GameObject:
   m_Component:
   - component: {fileID: 935386126}
   - component: {fileID: 935386125}
-  - component: {fileID: 935386124}
   - component: {fileID: 935386127}
   m_Layer: 0
   m_Name: PocketController
@@ -1261,19 +1261,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &935386124
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935386123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bab2f1259163fc3478835959619dcdd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  listenPort: 5556
 --- !u!114 &935386125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1504,7 +1491,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1647111651}
-  m_LocalRotation: {x: -0, y: -0, z: -1, w: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.50000006, y: 0.50000006, z: 0.50000006}
   m_ConstrainProportionsScale: 0
@@ -1563,10 +1550,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
+  m_fontSize: 72
   m_fontSizeBase: 100
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -2352,6 +2339,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5190100403936514180, guid: 3f1090b05c4527d48a28d8b7102e05ea, type: 3}
   m_PrefabInstance: {fileID: 1925553838}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1925553842 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2116803781787780803, guid: 3f1090b05c4527d48a28d8b7102e05ea, type: 3}
+  m_PrefabInstance: {fileID: 1925553838}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1931058598
 GameObject:
   m_ObjectHideFlags: 0
@@ -2468,6 +2466,10 @@ MonoBehaviour:
   timerBar: {fileID: 0}
   resultText: {fileID: 228017187}
   capturedPreview: {fileID: 1931058600}
+  audioSource: {fileID: 935386127}
+  captureAcknowledgedClip: {fileID: 8300000, guid: 35ffb5a4ae432414b83482313a9ae683, type: 3}
+  correctClip: {fileID: 8300000, guid: deb3f36a09d5fb94db855602fbc1c30a, type: 3}
+  wrongClip: {fileID: 8300000, guid: a0faaebfdc8adaf4d97fe488f47fcedf, type: 3}
 --- !u!114 &2050579360
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2590,6 +2592,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   loseScreenRoot: {fileID: 1925553841}
   retryButton: {fileID: 1925553840}
+  quitButton: {fileID: 1925553842}
+  mainMenuSceneName: MainMenu
   audioSource: {fileID: 935386127}
   crashClip: {fileID: 8300000, guid: 39be4a0f009d56f41b48f89143141e6c, type: 3}
 --- !u!1660057539 &9223372036854775807

@@ -53,9 +53,6 @@ namespace CarCombat
         public Transform EffectiveViewTarget => _fusedPrimary != null ? _fusedPrimary.transform : transform;
         public bool IsTouchingAnotherVehicle => _touchingVehicle != null && _touchingVehicle.IsAlive;
 
-        /// The specific vehicle paired via NFC to merge with on next crash.
-        public VehicleController PairedWith { get; private set; }
-
         public event Action<VehicleController> OnDied;
 
         Rigidbody _rb;
@@ -65,6 +62,7 @@ namespace CarCombat
         VehicleController _touchingVehicle;
         VehicleController _fusedPrimary;
         float _brakeHeldTime;
+        bool _nfcArmed;
 
         void Awake()
         {
@@ -104,11 +102,11 @@ namespace CarCombat
             _touchingVehicle = null;
             _fusedPrimary = null;
             _brakeHeldTime = 0f;
+            _nfcArmed = false;
 
             IsAlive = true;
             IsInvincible = false;
             IsFusedAsSecondary = false;
-            PairedWith = null;
             SpeedMultiplier = 1f;
 
             _rb.linearVelocity = Vector3.zero;
@@ -241,6 +239,7 @@ namespace CarCombat
             var other = collision.collider.GetComponentInParent<VehicleController>();
             if (other == null || other == this) return;
 
+            Debug.Log($"[CarCombat] P{PlayerIndex + 1} OnCollisionEnter with P{other.PlayerIndex + 1}");
             _touchingVehicle = other;
             TryConsumePairedMerge(other);
         }
@@ -251,9 +250,10 @@ namespace CarCombat
             if (other == _touchingVehicle) _touchingVehicle = null;
         }
 
-        // Tag content is irrelevant - phones never exchange data over NFC,
-        // this just means "my phone was tapped". CarCombatGameManager
-        // correlates two phones' taps into a pairing.
+        // Tag content is irrelevant - just means "my phone was tapped". Only
+        // one phone reliably detects a tap per physical contact, so a merge
+        // needs just ONE tap, arming this vehicle to merge on its next
+        // contact with anyone - no time limit, consumed on actual merge.
         void HandleNfcTagDetected(PocketPlayerSensors player, byte[] tagId)
         {
             if (_ownSource.Type != InputSourceType.Phone || player != _ownSource.Phone) return;
@@ -265,48 +265,59 @@ namespace CarCombat
             }
 
             Debug.Log($"[CarCombat] P{PlayerIndex + 1} NFC tap detected for its own phone (session {player.SessionId})");
-            CarCombatGameManager.Instance?.HandleNfcTapAttempt(this);
-        }
+            _nfcArmed = true;
 
-        /// Set by CarCombatGameManager once this vehicle's tap is matched with
-        /// a partner. If already touching, consumes the merge immediately.
-        public void SetPairedWith(VehicleController partner)
-        {
-            PairedWith = partner;
-
-            if (partner == null)
+            if (_touchingVehicle != null)
+            {
+                TryConsumePairedMerge(_touchingVehicle);
+            }
+            else
             {
                 CarCombatUI.Instance?.ShowNfcWaiting(PlayerIndex);
-                return;
             }
-
-            CarCombatUI.Instance?.ShowMergeArmed(PlayerIndex, partner.PlayerIndex);
-
-            if (_touchingVehicle == partner)
-                TryConsumePairedMerge(partner);
         }
 
-        void TryConsumePairedMerge(VehicleController other)
+        // Returns whether a merge happened, so HandleZoneContact's ramming
+        // damage on the same contact can be skipped - Unity gives no
+        // ordering guarantee between a Collision and a Trigger callback for
+        // the same event, so without this a car could still die from the
+        // ram in the same frame its merge should have saved it.
+        bool TryConsumePairedMerge(VehicleController other)
         {
-            if (other == null || other == this) return;
-            if (!IsAlive || !other.IsAlive) return;
-            if (IsInvincible || other.IsInvincible) return;
-            if (IsFusedAsSecondary || other.IsFusedAsSecondary) return;
+            if (other == null || other == this) return false;
+
+            Debug.Log($"[CarCombat] TryConsumePairedMerge: P{PlayerIndex + 1}(alive={IsAlive} invincible={IsInvincible} fusedSecondary={IsFusedAsSecondary} armed={_nfcArmed}) " +
+                $"<-> P{other.PlayerIndex + 1}(alive={other.IsAlive} invincible={other.IsInvincible} fusedSecondary={other.IsFusedAsSecondary} armed={other._nfcArmed})");
+
+            if (!IsAlive || !other.IsAlive) return false;
+            if (IsInvincible || other.IsInvincible) return false;
+            if (IsFusedAsSecondary || other.IsFusedAsSecondary) return false;
 
             // requireNfcToMerge off is a playtest toggle - any qualifying
             // crash merges immediately, no phones needed.
             bool nfcRequired = CarCombatGameManager.Instance == null || CarCombatGameManager.Instance.requireNfcToMerge;
             if (nfcRequired)
             {
-                if (_ownSource.Type != InputSourceType.Phone || other._ownSource.Type != InputSourceType.Phone) return;
-                if (PairedWith != other || other.PairedWith != this) return;
-                PairedWith = null;
-                other.PairedWith = null;
+                if (_ownSource.Type != InputSourceType.Phone || other._ownSource.Type != InputSourceType.Phone)
+                {
+                    Debug.Log($"[CarCombat] Merge rejected: not both phone-sourced (mine={_ownSource.Type} other={other._ownSource.Type})");
+                    return false;
+                }
+                if (!_nfcArmed && !other._nfcArmed)
+                {
+                    Debug.Log("[CarCombat] Merge rejected: neither vehicle has an armed NFC tap");
+                    return false;
+                }
+
+                // Consumed so this same contact doesn't immediately merge again next frame.
+                _nfcArmed = false;
+                other._nfcArmed = false;
                 CarCombatUI.Instance?.ClearMergeArmed(PlayerIndex);
                 CarCombatUI.Instance?.ClearMergeArmed(other.PlayerIndex);
             }
 
             CarCombatGameManager.Instance?.TryFuse(this, other);
+            return true;
         }
 
         /// Front destroys trucks / kills a rear it touches; rear touched by anything is lethal.
@@ -315,7 +326,7 @@ namespace CarCombat
             if (!IsAlive) return;
 
             var otherVehicle = other.GetComponentInParent<VehicleController>();
-            if (otherVehicle != null) TryConsumePairedMerge(otherVehicle);
+            if (otherVehicle != null && TryConsumePairedMerge(otherVehicle)) return; // merged - not also a kill
 
             if (zone == VehicleZone.Front)
             {

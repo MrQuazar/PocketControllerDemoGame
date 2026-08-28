@@ -149,8 +149,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5516418585868216574}
   - component: {fileID: 1497072543404850050}
-  - component: {fileID: 5174755224402701020}
-  - component: {fileID: 8032676433876489790}
   m_Layer: 0
   m_Name: GhostEnvironment
   m_TagString: Untagged
@@ -213,33 +211,6 @@ MonoBehaviour:
   enemyCount: 30
   minSeparation: 4
   maxAttemptsPerSpawn: 30
---- !u!114 &5174755224402701020
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2505870355994925651}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25a09d0201b073b4db10978cf9f6cabb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  showOnScreenOverlay: 1
-  logThrottleSeconds: 0.5
---- !u!114 &8032676433876489790
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2505870355994925651}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bab2f1259163fc3478835959619dcdd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  listenPort: 5556
 --- !u!1 &3272626744495712550
 GameObject:
   m_ObjectHideFlags: 0

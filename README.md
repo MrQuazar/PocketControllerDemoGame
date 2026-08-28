@@ -43,6 +43,17 @@ before you bother pairing a phone.
 
 No phone yet? Skip straight to step 4/5 — keyboard and gamepad both work.
 
+### Connecting over USB instead of WiFi
+
+USB is handled entirely by the host — nothing to install on your PC, adb
+ships bundled with it. Your phone just needs USB debugging turned on once:
+
+1. Settings → About Phone → tap **Build Number** 7 times (enables Developer Options)
+2. Settings → System → Developer Options → enable **USB debugging**
+3. Plug the phone in and accept the "Allow USB debugging?" prompt on the phone
+
+That's it — the host will pick it up automatically once it's plugged in.
+
 ## Minigames
 
 Each one leans on a different part of the sensor API — useful as a
@@ -80,7 +91,7 @@ no mouse required.
 
 - Unity **6000.0.59f2** (Unity 6) or compatible
 - Windows, for running PocketControllerHost
-- Android phone, optional (see [How it works](#how-it-works))
+- Android phone, (see [How it works](#how-it-works))
 
 ## A note on the analytics in this build
 

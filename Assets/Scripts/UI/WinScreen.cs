@@ -25,7 +25,9 @@ public class WinScreen : MonoBehaviour
 
     public void Show()
     {
+        if (IsShowing) return;
         IsShowing = true;
+        BlockingOverlay.Show();
         if (winScreenRoot != null) winScreenRoot.SetActive(true);
 
         if (audioSource != null && winClip != null)
@@ -70,6 +72,11 @@ public class WinScreen : MonoBehaviour
         if (quitButton != null) quitButton.onClick.AddListener(QuitToMainMenu);
     }
 
+    void OnDestroy()
+    {
+        if (IsShowing) BlockingOverlay.Hide();
+    }
+
     void Retry()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -78,6 +85,12 @@ public class WinScreen : MonoBehaviour
     void QuitToMainMenu()
     {
         Time.timeScale = 1f; // in case this fires while something else left the game paused
+
+        // MainMenu has its own looping music - without this, whatever this
+        // scene's music/SFX were doing keeps playing right alongside it.
+        foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            source.Stop();
+
         SceneManager.LoadScene(mainMenuSceneName);
     }
 }

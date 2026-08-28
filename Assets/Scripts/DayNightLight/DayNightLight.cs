@@ -25,9 +25,26 @@ public class DayNightLight : MonoBehaviour
 
     bool _eyesClosed = true;
     float _level = 1; // 0 = pitch dark, 1 = fully bright
+    bool _won;
+
+    void Start()
+    {
+        if (WinScreen.Instance != null) WinScreen.Instance.OnShown += FreezeForWin;
+    }
+
+    void OnDestroy()
+    {
+        if (WinScreen.Instance != null) WinScreen.Instance.OnShown -= FreezeForWin;
+    }
+
+    // Without this, nightGoal kept toggling active as the cycle continued
+    // past the win, re-firing OnTriggerEnter and the win stinger with it.
+    void FreezeForWin() => _won = true;
 
     void Update()
     {
+        if (_won) return;
+
         Gamepad pad = Gamepad.current;
         HandleToggle(pad);
 

@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CarCombat
@@ -22,6 +24,10 @@ namespace CarCombat
         [Header("Results")]
         [SerializeField] GameObject resultsPanel;
         [SerializeField] TMP_Text resultsText;
+        [SerializeField] Button nextRoundButton;
+        [SerializeField] Button quitButton;
+        [Tooltip("Scene to load on Quit - must be added to Build Settings.")]
+        [SerializeField] string mainMenuSceneName = "MainMenu";
 
         [Header("Per-player status overlays (index 0..3 = player 1..4)")]
         [SerializeField] TMP_Text[] statusTexts = new TMP_Text[4];
@@ -35,6 +41,19 @@ namespace CarCombat
             Instance = this;
             if (setupPanel != null) setupPanel.SetActive(false);
             if (resultsPanel != null) resultsPanel.SetActive(false);
+            if (quitButton != null) quitButton.onClick.AddListener(QuitToMainMenu);
+        }
+
+        void QuitToMainMenu()
+        {
+            Time.timeScale = 1f;
+
+            // MainMenu has its own looping music - without this, whatever this
+            // scene's music/SFX were doing keeps playing right alongside it.
+            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                source.Stop();
+
+            SceneManager.LoadScene(mainMenuSceneName);
         }
 
         public void ShowPlayerCountSetup(int initialCount, Action<int> onCountChanged, Action onConfirm)
@@ -44,6 +63,7 @@ namespace CarCombat
             _onConfirm = onConfirm;
 
             if (setupPanel != null) setupPanel.SetActive(true);
+            BlockingOverlay.Show();
             if (waitingText != null) waitingText.text = string.Empty;
             UpdateCountDisplay();
 
@@ -64,6 +84,11 @@ namespace CarCombat
                 startButton.onClick.RemoveAllListeners();
                 startButton.onClick.AddListener(() => _onConfirm?.Invoke());
             }
+
+            // Needs an initial selection or a gamepad/phone can't act until a mouse click sets one.
+            var focusTarget = increaseButton != null ? increaseButton.gameObject : startButton?.gameObject;
+            if (focusTarget != null && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(focusTarget);
         }
 
         void ChangeCount(int delta)
@@ -97,31 +122,54 @@ namespace CarCombat
         public void HideSetupUI()
         {
             if (setupPanel != null) setupPanel.SetActive(false);
+            BlockingOverlay.Hide();
         }
 
-        public void ShowResults(string message)
+        public void ShowResults(string message, Action onNextRound)
         {
             if (resultsPanel != null) resultsPanel.SetActive(true);
+            BlockingOverlay.Show();
             if (resultsText != null) resultsText.text = message;
+
+            if (nextRoundButton != null)
+            {
+                nextRoundButton.onClick.RemoveAllListeners();
+                nextRoundButton.onClick.AddListener(() => onNextRound?.Invoke());
+            }
+
+            // Needs an initial selection or a gamepad/phone can't act until a mouse click sets one.
+            var focusTarget = nextRoundButton != null ? nextRoundButton.gameObject : quitButton?.gameObject;
+            if (focusTarget != null && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(focusTarget);
         }
 
         public void HideResults()
         {
             if (resultsPanel != null) resultsPanel.SetActive(false);
-            for (int i = 0; i < statusTexts.Length; i++) SetStatus(i, string.Empty);
+            BlockingOverlay.Hide();
+            if (nextRoundButton != null) nextRoundButton.onClick.RemoveAllListeners();
+        }
+
+        /// Shows "Alive" for each active slot and hides the rest - call once
+        /// per round start/restart so unconnected P3/P4 don't show stale text.
+        public void InitializeStatuses(int activePlayerCount)
+        {
+            if (statusTexts == null) return;
+            for (int i = 0; i < statusTexts.Length; i++)
+            {
+                if (statusTexts[i] == null) continue;
+                bool active = i < activePlayerCount;
+                statusTexts[i].gameObject.SetActive(active);
+                if (active) statusTexts[i].text = "Alive";
+            }
         }
 
         public void ShowEliminated(int playerIndex) => SetStatus(playerIndex, "ELIMINATED");
 
-        public void ShowMergeArmed(int playerIndex, int withPlayerIndex)
-        {
-            SetStatus(playerIndex, $"Merge ready - drive into P{withPlayerIndex + 1}!");
-        }
-
         public void ShowNfcWaiting(int playerIndex) =>
-            SetStatus(playerIndex, "NFC tap registered - waiting for another player to tap too...");
+            SetStatus(playerIndex, "NFC tap registered - drive into another car to merge!");
 
-        public void ClearMergeArmed(int playerIndex) => SetStatus(playerIndex, string.Empty);
+        public void ClearMergeArmed(int playerIndex) => SetStatus(playerIndex, "Alive");
 
         public void ShowFusionStatus(int primaryIndex, int secondaryIndex, float seconds)
         {
@@ -131,8 +179,8 @@ namespace CarCombat
 
         public void HideFusionStatus(int primaryIndex, int secondaryIndex)
         {
-            SetStatus(primaryIndex, string.Empty);
-            SetStatus(secondaryIndex, string.Empty);
+            SetStatus(primaryIndex, "Alive");
+            SetStatus(secondaryIndex, "Alive");
         }
 
         void SetStatus(int playerIndex, string text)

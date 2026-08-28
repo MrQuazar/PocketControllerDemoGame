@@ -46,7 +46,12 @@ namespace FlashCards
         void Start()
         {
             FlashCardsUI.Instance?.SetScore(_score);
-            StartCoroutine(RoundLoop());
+
+            // Blocks the round timer until the player confirms Touch mode is
+            // enabled, so the first card can't already be lost before they're set up.
+            var gate = new GameObject("RoundStartGate").AddComponent<RoundStartGate>();
+            gate.message = "Open advanced options on your phone and enable Touch mode.\nPress Start when you're ready.";
+            gate.OnStart += () => StartCoroutine(RoundLoop());
         }
 
         IEnumerator RoundLoop()
@@ -86,9 +91,9 @@ namespace FlashCards
                 Resolve(false);
         }
 
-        // Debounce so a multi-finger/multi-button press ramping through
-        // 1,2,3... on its way up doesn't briefly satisfy a lower target.
-        const float InputConfirmSeconds = 0.12f;
+        // Debounce so a press ramping through 1,2,3... doesn't briefly match
+        // a lower target. Kept short since it eats into reaction time.
+        const float InputConfirmSeconds = 0.05f;
         int _lastRawCount = -1;
         float _rawCountStableTime;
 

@@ -17,6 +17,8 @@ public class FirstPersonController : MonoBehaviour
     [SerializeField] float mouseSensitivity = 0.15f; // degrees per pixel of mouse delta
     [SerializeField] float minPitch = -80f;
     [SerializeField] float maxPitch = 80f;
+    [Tooltip("Pulls stick look toward pure horizontal/vertical, like Apex/other FPS games - 0 disables, higher snaps harder. A true 45 degree push still looks diagonal; only near-axis input gets straightened. Doesn't affect mouse.")]
+    [Range(0f, 4f)] public float stickLookAxisSnap = 2f;
 
     CharacterController _controller;
     float _pitch;
@@ -63,6 +65,7 @@ public class FirstPersonController : MonoBehaviour
         if (pad != null)
         {
             Vector2 stickLook = ApplyDeadzone(pad.rightStick.ReadValue(), stickDeadzone);
+            stickLook = SnapTowardCardinalAxes(stickLook, stickLookAxisSnap);
             ApplyLookDelta(stickLook.x * lookSpeed * Time.deltaTime, stickLook.y * lookSpeed * Time.deltaTime);
         }
 
@@ -128,4 +131,29 @@ public class FirstPersonController : MonoBehaviour
 
     static Vector2 ApplyDeadzone(Vector2 v, float deadzone) =>
         v.magnitude < deadzone ? Vector2.zero : v;
+
+    // Leaves the dominant axis untouched, suppresses the minor axis by
+    // (minor/major)^(1+snap) - a true 45 degree push (ratio 1) is unaffected,
+    // but the closer to an axis already, the harder it snaps the rest of the way.
+    static Vector2 SnapTowardCardinalAxes(Vector2 v, float snap)
+    {
+        if (snap <= 0f) return v;
+
+        float ax = Mathf.Abs(v.x);
+        float ay = Mathf.Abs(v.y);
+        if (ax < 0.0001f && ay < 0.0001f) return v;
+
+        float exponent = 1f + snap;
+
+        if (ax >= ay)
+        {
+            float y = Mathf.Sign(v.y) * ax * Mathf.Pow(ay / ax, exponent);
+            return new Vector2(v.x, y);
+        }
+        else
+        {
+            float x = Mathf.Sign(v.x) * ay * Mathf.Pow(ax / ay, exponent);
+            return new Vector2(x, v.y);
+        }
+    }
 }

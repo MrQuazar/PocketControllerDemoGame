@@ -312,8 +312,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WSAD for keyboard, LS for Joystick, To shut eye, Space for keyboard, X
-    for Joystick and Place your hand on your front-camera on Pocket Controller.
+  m_text: Place your hand on your front camera to close your eyes! You can also use
+    X on JS or Space on Keyboard.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -392,23 +392,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 449528750}
   m_CullTransparentMesh: 1
---- !u!1 &560186402 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2505870355994925651, guid: af704effcba5a2d4c916797a73e48780, type: 3}
-  m_PrefabInstance: {fileID: 8748912428534317117}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &560186407
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 560186402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ea370e85617d604cbbcda6e80d95b1a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &643591739
 GameObject:
   m_ObjectHideFlags: 0
@@ -1549,6 +1532,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 1f46329e02e4a884ba23f6091ec6d05a, type: 3}
     - target: {fileID: 1862012341537091470, guid: 5c88ea8e4f453454e8646ec42be66908, type: 3}
+      propertyPath: quitButton
+      value: 
+      objectReference: {fileID: 729048174}
+    - target: {fileID: 1862012341537091470, guid: 5c88ea8e4f453454e8646ec42be66908, type: 3}
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 1243804562}
@@ -1656,6 +1643,10 @@ PrefabInstance:
       propertyPath: crashClip
       value: 
       objectReference: {fileID: 8300000, guid: 39be4a0f009d56f41b48f89143141e6c, type: 3}
+    - target: {fileID: 6682672768343483275, guid: 5c88ea8e4f453454e8646ec42be66908, type: 3}
+      propertyPath: quitButton
+      value: 
+      objectReference: {fileID: 684793508}
     - target: {fileID: 6682672768343483275, guid: 5c88ea8e4f453454e8646ec42be66908, type: 3}
       propertyPath: audioSource
       value: 
@@ -1836,9 +1827,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2505870355994925651, guid: af704effcba5a2d4c916797a73e48780, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 560186407}
     - targetCorrespondingSourceObject: {fileID: 5900875682302766345, guid: af704effcba5a2d4c916797a73e48780, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1243804562}

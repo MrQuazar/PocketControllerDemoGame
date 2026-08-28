@@ -745,7 +745,6 @@ GameObject:
   m_Component:
   - component: {fileID: 935386126}
   - component: {fileID: 935386125}
-  - component: {fileID: 935386124}
   - component: {fileID: 935386127}
   m_Layer: 0
   m_Name: PocketController
@@ -754,19 +753,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &935386124
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 935386123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bab2f1259163fc3478835959619dcdd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  listenPort: 5556
 --- !u!114 &935386125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1178,6 +1164,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2383771972908802231, guid: 3f1090b05c4527d48a28d8b7102e05ea, type: 3}
   m_PrefabInstance: {fileID: 1239542465}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1239542467 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2116803781787780803, guid: 3f1090b05c4527d48a28d8b7102e05ea, type: 3}
+  m_PrefabInstance: {fileID: 1239542465}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1293308793
 GameObject:
   m_ObjectHideFlags: 0
@@ -2073,6 +2070,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   loseScreenRoot: {fileID: 1516805347}
   retryButton: {fileID: 432192384}
+  quitButton: {fileID: 1239542467}
+  mainMenuSceneName: MainMenu
   audioSource: {fileID: 935386127}
   crashClip: {fileID: 8300000, guid: 39be4a0f009d56f41b48f89143141e6c, type: 3}
 --- !u!1 &2057297471
@@ -2222,8 +2221,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Number input for keyboard, Match number of buttons for joystick and Match
-    number of fingers on touch screen mode for Pocket Controller!
+  m_text: Press same no. of fingers on adv -> touch screen of Pocket Controller OR
+    press same no. of buttons on JS OR press same no. on keyboard
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

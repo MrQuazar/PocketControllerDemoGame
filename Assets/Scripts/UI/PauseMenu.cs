@@ -32,7 +32,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (!IsPaused && IsOverlayShowing()) return; // don't pause over a win/lose screen
+        if (!IsPaused && BlockingOverlay.AnyActive) return; // don't pause over a win/lose/start/results screen
 
         if (WasTogglePressed())
         {
@@ -40,10 +40,6 @@ public class PauseMenu : MonoBehaviour
             else Pause();
         }
     }
-
-    static bool IsOverlayShowing() =>
-        (WinScreen.Instance != null && WinScreen.Instance.IsShowing) ||
-        (LoseScreen.Instance != null && LoseScreen.Instance.IsShowing);
 
     static bool WasTogglePressed()
     {
@@ -79,6 +75,12 @@ public class PauseMenu : MonoBehaviour
         // over and freeze whatever scene loads next too.
         Time.timeScale = 1f;
         IsPaused = false;
+
+        // MainMenu has its own looping music - without this, whatever this
+        // scene's music/SFX were doing keeps playing right alongside it.
+        foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            source.Stop();
+
         SceneManager.LoadScene(mainMenuSceneName);
     }
 }
